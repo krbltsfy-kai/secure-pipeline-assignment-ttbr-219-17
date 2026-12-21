@@ -1,4 +1,4 @@
-﻿name: Security Pipeline
+name: Security Pipeline
 on:
   pull_request:
     branches: [ "main" ]
@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run Trivy SCA
-        uses: aquasecurity/trivy-action@0.36.0
+        uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'fs'
           scan-ref: '.'
