@@ -17,5 +17,8 @@
   "bugs": {
     "url": "https://github.com/krbltsfy-kai/secure-pipeline-assignment-ttbr-219-17/issues"
   },
-  "homepage": "https://github.com/krbltsfy-kai/secure-pipeline-assignment-ttbr-219-17#readme"
+  "homepage": "https://github.com/krbltsfy-kai/secure-pipeline-assignment-ttbr-219-17#readme",
+  "dependencies": {
+    "lodash": "^4.17.15"
+  }
 }
