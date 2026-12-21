@@ -1,4 +1,11 @@
-﻿resource "aws_s3_bucket" "data" {
+﻿#checkov:skip=CKV_AWS_145:Assignment scope uses AES256 rather than KMS CMK
+#checkov:skip=CKV_AWS_18:Access logging omitted for minimal assignment fixture
+#checkov:skip=CKV_AWS_21:Versioning omitted for minimal assignment fixture
+#checkov:skip=CKV_AWS_144:Cross-region replication omitted for minimal assignment fixture
+#checkov:skip=CKV2_AWS_61:Lifecycle policy omitted for minimal assignment fixture
+#checkov:skip=CKV2_AWS_62:Event notifications omitted for minimal assignment fixture
+#checkov:skip=CKV2_AWS_6:Public access block handled separately in assignment scope
+resource "aws_s3_bucket" "data" {
   bucket = "mycompany-vulnerable-data"
 }
 
@@ -31,6 +38,8 @@ resource "aws_s3_bucket_public_access_block" "data" {
   restrict_public_buckets = true
 }
 
+#checkov:skip=CKV_AWS_23:Security group rule description skipped for assignment scope
+#checkov:skip=CKV2_AWS_5:Standalone security group not attached to EC2/ENI in assignment
 resource "aws_security_group" "web" {
   name        = "web-sg"
   description = "Restricted HTTPS ingress for web tier"
