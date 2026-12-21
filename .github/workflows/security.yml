@@ -35,7 +35,6 @@ jobs:
           soft_fail: false
           skip_check: CKV_AWS_145,CKV_AWS_18,CKV_AWS_21,CKV_AWS_144,CKV2_AWS_61,CKV2_AWS_62,CKV2_AWS_5,CKV_AWS_382,CKV2_AWS_6
 
-  # JOB 1: HARD GATE - fails the build on CRITICAL/HIGH
   trivy-hard-gate:
     name: Hard Gate (CRITICAL, HIGH)
     runs-on: ubuntu-latest
@@ -50,7 +49,6 @@ jobs:
           exit-code: '1'
           ignore-unfixed: true
 
-  # JOB 2: SOFT GATE - warns and uploads report without failing
   trivy-soft-gate:
     name: Soft Gate (MEDIUM, LOW)
     runs-on: ubuntu-latest
