@@ -68,3 +68,60 @@ jobs:
         with:
           name: trivy-soft-report
           path: trivy-soft.sarif
+  build:
+    name: Build Application
+    runs-on: ubuntu-latest
+    needs: [gitleaks, semgrep, checkov, trivy-hard-gate]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Install dependencies and build
+        run: |
+          npm ci || npm install
+          if node -e "const p = require('./package.json'); process.exit(p.scripts && p.scripts.build ? 0 : 1)"; then
+            npm run build
+          else
+            echo "No build script defined; skipping build step"
+          fi
+
+  dast-scan:
+    name: OWASP ZAP DAST Baseline
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Start local test server
+        run: |
+          mkdir -p public
+          echo "<h1>Secure Pipeline Test App</h1>" > public/index.html
+          npx --yes http-server public -p 3000 -a 127.0.0.1 >/tmp/app.log 2>&1 &
+          SERVER_PID=$!
+          echo "SERVER_PID=$SERVER_PID" >> $GITHUB_ENV
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:3000 >/dev/null; then
+              echo "App is up on port 3000"
+              break
+            fi
+            sleep 1
+          done
+      - name: OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: 'http://127.0.0.1:3000'
+          docker_name: 'ghcr.io/zaproxy/zaproxy:stable'
+          token: ${{ secrets.GITHUB_TOKEN }}
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: 'zap-baseline-report'
+      - name: Stop local test server
+        if: always()
+        run: |
+          if [ -n "$SERVER_PID" ]; then
+            kill "$SERVER_PID" 2>/dev/null || true
+          fi
