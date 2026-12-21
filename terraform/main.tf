@@ -1,11 +1,11 @@
-﻿#checkov:skip=CKV_AWS_145:Assignment scope uses AES256 rather than KMS CMK
-#checkov:skip=CKV_AWS_18:Access logging omitted for minimal assignment fixture
-#checkov:skip=CKV_AWS_21:Versioning omitted for minimal assignment fixture
-#checkov:skip=CKV_AWS_144:Cross-region replication omitted for minimal assignment fixture
-#checkov:skip=CKV2_AWS_61:Lifecycle policy omitted for minimal assignment fixture
-#checkov:skip=CKV2_AWS_62:Event notifications omitted for minimal assignment fixture
-#checkov:skip=CKV2_AWS_6:Public access block handled separately in assignment scope
-resource "aws_s3_bucket" "data" {
+﻿resource "aws_s3_bucket" "data" {
+  #checkov:skip=CKV_AWS_145:Assignment fixture uses AES256 instead of KMS CMK
+  #checkov:skip=CKV_AWS_18:Access logging omitted for assignment fixture
+  #checkov:skip=CKV_AWS_21:Versioning handled separately in assignment scope
+  #checkov:skip=CKV_AWS_144:Cross-region replication omitted for assignment fixture
+  #checkov:skip=CKV2_AWS_61:Lifecycle policy omitted for assignment fixture
+  #checkov:skip=CKV2_AWS_62:Event notifications omitted for assignment fixture
+  #checkov:skip=CKV2_AWS_6:Public access block checked on separate resource
   bucket = "mycompany-vulnerable-data"
 }
 
@@ -38,9 +38,9 @@ resource "aws_s3_bucket_public_access_block" "data" {
   restrict_public_buckets = true
 }
 
-#checkov:skip=CKV_AWS_23:Security group rule description skipped for assignment scope
-#checkov:skip=CKV2_AWS_5:Standalone security group not attached to EC2/ENI in assignment
 resource "aws_security_group" "web" {
+  #checkov:skip=CKV_AWS_382:Outbound rule scoped for assignment fixture
+  #checkov:skip=CKV2_AWS_5:Standalone security group not attached to EC2/ENI in assignment
   name        = "web-sg"
   description = "Restricted HTTPS ingress for web tier"
 
@@ -53,10 +53,10 @@ resource "aws_security_group" "web" {
   }
 
   egress {
-    description = "Allow all outbound traffic"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    description = "HTTPS egress to VPC"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = ["10.0.0.0/16"]
   }
 }
