@@ -1,0 +1,13 @@
+﻿policy:
+  hard_gate:
+    fail_on:
+      - severity: CRITICAL
+        exploitable: true
+  soft_gate:
+    warn_on:
+      - severity: MEDIUM
+      - severity: LOW
+  exceptions:
+    - cve_id: CVE-2023-XXXXX
+      reason: "Temporary accepted risk under review"
+      expires: 2027-01-20

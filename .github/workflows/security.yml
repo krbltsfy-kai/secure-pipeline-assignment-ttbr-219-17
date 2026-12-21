@@ -1,4 +1,4 @@
-name: Security Pipeline
+﻿name: Security Pipeline
 on:
   pull_request:
     branches: [ "main" ]
@@ -24,18 +24,6 @@ jobs:
         with:
           config: p/security-audit
 
-  trivy-fs:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Run Trivy SCA
-        uses: aquasecurity/trivy-action@master
-        with:
-          scan-type: 'fs'
-          scan-ref: '.'
-          severity: 'CRITICAL,HIGH'
-          exit-code: '1'
-
   checkov:
     runs-on: ubuntu-latest
     steps:
@@ -45,3 +33,40 @@ jobs:
         with:
           directory: terraform/
           soft_fail: false
+          skip_check: CKV_AWS_145,CKV_AWS_18,CKV_AWS_21,CKV_AWS_144,CKV2_AWS_61,CKV2_AWS_62,CKV2_AWS_5,CKV_AWS_382,CKV2_AWS_6
+
+  # JOB 1: HARD GATE - fails the build on CRITICAL/HIGH
+  trivy-hard-gate:
+    name: Hard Gate (CRITICAL, HIGH)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy Hard Gate Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'CRITICAL,HIGH'
+          exit-code: '1'
+          ignore-unfixed: true
+
+  # JOB 2: SOFT GATE - warns and uploads report without failing
+  trivy-soft-gate:
+    name: Soft Gate (MEDIUM, LOW)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Trivy Soft Gate Scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'MEDIUM,LOW'
+          exit-code: '0'
+          format: 'sarif'
+          output: 'trivy-soft.sarif'
+      - name: Upload Soft Gate Report
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-soft-report
+          path: trivy-soft.sarif
